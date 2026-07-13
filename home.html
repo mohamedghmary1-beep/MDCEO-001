@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" id="html-tag">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MDECO Submittals log - Home</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="auth-guard.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: direction 0.3s ease;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: #fff;
+            padding: 30px 24px;
+            text-align: center;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header p {
+            margin: 8px 0 0 0;
+            font-size: 16px;
+            font-weight: 400;
+            opacity: 0.85;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            background: var(--bg-card);
+            padding: 14px;
+            box-shadow: var(--shadow-sm);
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-btn.active, .nav-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .lang-btn {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid var(--border);
+        }
+        .lang-btn:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            flex-grow: 1;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .welcome-section {
+            background: var(--bg-card);
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 32px;
+            border-left: 6px solid var(--primary);
+            border-right: 6px solid transparent;
+        }
+        
+        html[dir="rtl"] .welcome-section {
+            border-right: 6px solid var(--primary);
+            border-left: 6px solid transparent;
+        }
+
+        .welcome-section h1 {
+            margin: 0 0 12px 0;
+            font-size: 24px;
+            color: var(--text-main);
+        }
+
+        .welcome-section p {
+            margin: 0;
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .grid-portal {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+        }
+
+        .portal-card {
+            background: var(--bg-card);
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .portal-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+
+        .icon-wrapper {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .portal-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .portal-card p {
+            margin: 0 0 20px 0;
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .go-link {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: flex-start;
+        }
+
+        html[dir="rtl"] .go-link i {
+            transform: scaleX(-1);
+        }
+
+        .portal-card:hover .go-link {
+            color: var(--primary-dark);
+        }
+
+        /* Footer */
+        .footer {
+            background: #0f172a;
+            color: #94a3b8;
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+            border-top: 1px solid #1e293b;
+            margin-top: 40px;
+        }
+
+        .footer-project {
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 6px;
+        }
+
+        .footer-author {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .whatsapp-link {
+            color: #10b981;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            direction: ltr;
+        }
+
+        .whatsapp-link:hover {
+            color: #34d399;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    MDECO SUBMITTALS LOG
+    <p id="sub-header">Management & Document Control System</p>
+</div>
+
+<!-- Navigation Links -->
+<div class="nav-container">
+    <a href="#" class="nav-btn active">
+        <i class="fa-solid fa-house"></i> <span id="nav-home">Home</span>
+    </a>
+    <a href="summary.html" class="nav-btn">
+        <i class="fa-solid fa-chart-column"></i> <span id="nav-summary">Summary</span>
+    </a>
+    <a href="task.html" class="nav-btn">
+        <i class="fa-solid fa-list-check"></i> <span id="nav-tasks">Tasks</span>
+    </a>
+    <a href="general_by_activity.html" class="nav-btn">
+        <i class="fa-solid fa-layer-group"></i> <span id="nav-general">General</span>
+    </a>
+    <!-- Language Switcher Button -->
+    <div class="nav-btn lang-btn" onclick="toggleLanguage()">
+        <i class="fa-solid fa-globe"></i> <span id="lang-text">العربية</span>
+    </div>
+</div>
+
+<div class="main-container">
+
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+        <div style="position:relative; width:100%; border-radius:12px; overflow:hidden; box-shadow: var(--shadow-md); margin-bottom:24px;">
+            <img src="./images/spark-building (1).jpeg" alt="ECODAN Offices - Spark Project"
+                 style="width:100%; display:block; max-height:380px; object-fit:cover;">
+            <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(15,23,42,0.8) 0%, rgba(15,23,42,0.15) 55%, transparent 80%);"></div>
+            <div style="position:absolute; bottom:0; left:0; right:0; padding:24px 28px; color:#fff;">
+                <div style="font-size:24px; font-weight:800; letter-spacing:0.5px;">ECODAN OFFICES COMPLEX</div>
+                <div style="font-size:14px; opacity:0.85; margin-top:4px;">SPARK Project — Offices Complex</div>
+            </div>
+        </div>
+        <h1 id="welcome-title">Welcome to the Submittals Management & Tracking System</h1>
+        <p id="welcome-desc">
+            This system provides an integrated, centralized platform to track material submittals and engineering drawings for consultancy projects. Within this portal, you can monitor current revisions, track code approvals (Code A, B, C, D), and review precise analytics for each activity and engineering discipline.
+        </p>
+    </div>
+
+    <!-- Quick Shortcuts Grid -->
+    <div class="grid-portal">
+        
+        <!-- Summary Dashboard Card -->
+        <a href="summary.html" class="portal-card">
+            <div class="icon-wrapper">
+                <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <h3 id="card1-title">Statistical Summary</h3>
+            <p id="card1-desc">Comprehensive analytical dashboard featuring charts, progress metrics, and distribution summaries across various working groups.</p>
+            <div class="go-link"><span id="card1-link">Go to Summary Dashboard</span> <i class="fa-solid fa-arrow-right"></i></div>
+        </a>
+
+        <!-- Tasks Management Card -->
+        <a href="task.html" class="portal-card">
+            <div class="icon-wrapper">
+                <i class="fa-solid fa-list-check"></i>
+            </div>
+            <h3 id="card2-title">Tasks & Submittals Tracking</h3>
+            <p id="card2-desc">Monitor open or closed requests, review key deadlines, and seamlessly access attached documents for each distinct revision entry.</p>
+            <div class="go-link"><span id="card2-link">Go to Tasks Board</span> <i class="fa-solid fa-arrow-right"></i></div>
+        </a>
+
+    </div>
+
+</div>
+
+<!-- Footer -->
+<div class="footer">
+    <div class="footer-project" id="footer-proj">ECODAN OFFICES COMPLEX - SPARK </div>
+    <div class="footer-author">
+        <span id="footer-dev">Developed & Designed by: <b>Mohamed Reda - Reza@mdceo.com</b></span>
+        <span>•</span>
+        <a href="https://wa.me/966591413789" target="_blank" class="whatsapp-link">
+            <i class="fa-brands fa-whatsapp"></i> +966591413789
+        </a>
+    </div>
+</div>
+
+<script>
+    // قاموس اللغات (Translations Object)
+    const translations = {
+        en: {
+            dir: "ltr",
+            subHeader: "Management & Document Control System",
+            navHome: "Home",
+            navSummary: "Summary",
+            navTasks: "Tasks",
+            navGeneral: "General",
+            langText: "العربية",
+            welcomeTitle: "Welcome to the Submittals Management & Tracking System",
+            welcomeDesc: "This system provides an integrated, centralized platform to track material submittals and engineering drawings for consultancy projects. Within this portal, you can monitor current revisions, track code approvals (Code A, B, C, D), and review precise analytics for each activity and engineering discipline.",
+            card1Title: "Statistical Summary",
+            card1Desc: "Comprehensive analytical dashboard featuring charts, progress metrics, and distribution summaries across various working groups.",
+            card1Link: "Go to Summary Dashboard",
+            card2Title: "Tasks & Submittals Tracking",
+            card2Desc: "Monitor open or closed requests, review key deadlines, and seamlessly access attached documents for each distinct revision entry.",
+            card2Link: "Go to Tasks Board",
+            footerProj: "Administrative Offices Project in Aspark",
+            footerDev: "Developed & Designed by: <b>Mohamed Reda</b>"
+        },
+        ar: {
+            dir: "rtl",
+            subHeader: "نظام إدارة ومتابعة المستندات والـ Submittals",
+            navHome: "الرئيسية",
+            navSummary: "الملخص",
+            navTasks: "المهام",
+            navGeneral: "عام",
+            langText: "English",
+            welcomeTitle: "مرحباً بك في نظام إدارة ومتابعة الـ Submittals",
+            welcomeDesc: "يوفر هذا النظام منصة مركزية متكاملة لمتابعة طلبات واعتمادات المواد والمخططات (Submittals) الخاصة بمشاريع المكتب الاستشاري. يمكنك من خلال البوابة تتبع تحديثات الأكواد (Code A, B, C, D)، والاطلاع على الإحصائيات الدقيقة لكل نشاط وتخصص.",
+            card1Title: "ملخص الإحصائيات",
+            card1Desc: "عرض تحليلي شامل للبيانات، المخططات البيانية، ونسب الإنجاز العامة والخاصة بكل مجموعة عمل.",
+            card1Link: "عرض الملخص البياني",
+            card2Title: "إدارة المهام والـ Submittals",
+            card2Desc: "متابعة المعاملات المفتوحة والمغلقة، والتحقق من التواريخ والمستندات المرفقة لكل مراجعة بدقة عالية.",
+            card2Link: "الانتقال لجدول المهام",
+            footerProj: "مشروع المكاتب الإدارية في أسبارك",
+            footerDev: "تطوير وتصميم: <b>محمد رضا</b>"
+        }
+    };
+
+    let currentLang = 'en'; // اللغة الافتراضية عند فتح الموقع لأول مرة
+
+    function toggleLanguage() {
+        currentLang = (currentLang === 'en') ? 'ar' : 'en';
+        applyLanguage(currentLang);
+    }
+
+    function applyLanguage(lang) {
+        const t = translations[lang];
+        
+        // تغيير اتجاه الصفحة ولغة النظام
+        document.getElementById('html-tag').setAttribute('dir', t.dir);
+        document.getElementById('html-tag').setAttribute('lang', lang);
+
+        // تحديث النصوص في العناصر
+        document.getElementById('sub-header').innerText = t.subHeader;
+        document.getElementById('nav-home').innerText = t.navHome;
+        document.getElementById('nav-summary').innerText = t.navSummary;
+        document.getElementById('nav-tasks').innerText = t.navTasks;
+        document.getElementById('nav-general').innerText = t.navGeneral;
+        document.getElementById('lang-text').innerText = t.langText;
+        
+        document.getElementById('welcome-title').innerText = t.welcomeTitle;
+        document.getElementById('welcome-desc').innerText = t.welcomeDesc;
+        
+        document.getElementById('card1-title').innerText = t.card1Title;
+        document.getElementById('card1-desc').innerText = t.card1Desc;
+        document.getElementById('card1-link').innerText = t.card1Link;
+        
+        document.getElementById('card2-title').innerText = t.card2Title;
+        document.getElementById('card2-desc').innerText = t.card2Desc;
+        document.getElementById('card2-link').innerText = t.card2Link;
+        
+        document.getElementById('footer-proj').innerText = t.footerProj;
+        document.getElementById('footer-dev').innerHTML = t.footerDev;
+    }
+   </script>
+     
+</body>
+</html>
